@@ -22,7 +22,7 @@ const App = () => {
     setTimeout(() => {
       const data = [
         { 
-          id: 'DL', 
+          id: 'IN-DL', 
           name: 'Delhi', 
           value: 95000, 
           latitude: 28.7041, 
@@ -30,36 +30,60 @@ const App = () => {
           description: 'Capital of India'
         },
         { 
-          id: 'MH', 
-          name: 'Mumbai, Maharashtra', 
+          id: 'IN-MH', 
+          name: 'Maharashtra', 
           value: 85000, 
           latitude: 19.0760, 
           longitude: 72.8777,
           description: 'Financial and entertainment hub'
         },
         { 
-          id: 'KA', 
-          name: 'Bangalore, Karnataka', 
+          id: 'IN-KA', 
+          name: 'Karnataka', 
           value: 75000, 
           latitude: 12.9716, 
           longitude: 77.5946,
           description: 'IT capital of India'
         },
         { 
-          id: 'TN', 
-          name: 'Chennai, Tamil Nadu', 
+          id: 'IN-TN', 
+          name: 'Tamil Nadu', 
           value: 65000, 
           latitude: 13.0827, 
           longitude: 80.2707,
           description: 'Gateway to South India'
         },
         { 
-          id: 'WB', 
-          name: 'Kolkata, West Bengal', 
+          id: 'IN-WB', 
+          name: 'West Bengal', 
           value: 72000, 
           latitude: 22.5726, 
           longitude: 88.3639,
           description: 'Cultural capital of India'
+        },
+        { 
+          id: 'IN-RJ', 
+          name: 'Rajasthan', 
+          value: 58000, 
+          latitude: 27.0238, 
+          longitude: 74.2179,
+          description: 'Land of Maharajas'
+        },
+        { 
+          id: 'IN-UP', 
+          name: 'Uttar Pradesh', 
+          value: 82000, 
+          latitude: 26.8467, 
+          longitude: 80.9462,
+          description: 'Most populous state'
+        },
+        { 
+          id: 'IN-GJ', 
+          name: 'Gujarat', 
+          value: 68000, 
+          latitude: 22.2587, 
+          longitude: 71.1924,
+          description: 'Industrial hub'
         }
       ];
       
@@ -196,7 +220,7 @@ const App = () => {
         <MapChart
           // AC1: Basic props
           country={config.country}
-          data={config.mapType === 'cluster' ? sampleData : []}
+          data={sampleData || []}
           metricField="value"
           
           // AC4: Map type

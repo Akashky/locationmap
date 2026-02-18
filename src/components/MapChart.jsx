@@ -156,26 +156,13 @@ const MapChart = ({
   const generateHeatmapData = useCallback((features) => {
     if (!features || !Array.isArray(features)) return [];
     
-    // If user provided data, use it
+    // Only use user provided data
     if (data && data.length > 0) {
       return data;
     }
     
-    // Otherwise generate sample data for demonstration
-    return features.map((feature, index) => {
-      // Extract region name from feature properties
-      const properties = feature.properties || {};
-      const name = properties.name || feature.id || `Region ${index + 1}`;
-      
-      // Generate random value for demonstration
-      const value = Math.floor(Math.random() * 10000) + 1000;
-      
-      return {
-        id: feature.id,
-        name: name,
-        [metricField]: value
-      };
-    });
+    // Return empty array if no data provided
+    return [];
   }, [data, metricField]);
 
   // Export to CSV
@@ -393,13 +380,26 @@ const MapChart = ({
       const hoverState = polygonTemplate.states.create('hover');
       hoverState.properties.fill = am4core.color(legendSecondaryColor || currentTheme.legendSecondary);
       
-      // Tooltip - Fixed to handle missing data
+      // Tooltip configuration
+      polygonTemplate.tooltipText = "{name}: {" + metricField + "}";
+      
+      // Format tooltip values
       polygonTemplate.adapter.add('tooltipText', (text, target) => {
-        const dataContext = getDataContext(target.dataItem);
-        if (!dataContext) return target.dataItem.id || 'Region';
+        const dataItem = target.dataItem;
+        if (!dataItem) return '';
         
-        const regionName = dataContext.name || dataContext.id || 'Region';
-        const value = dataContext[metricField] || dataContext.value;
+        // Try to get data from the polygon's data
+        const polygonData = dataItem.dataContext;
+        let regionName = '';
+        let value = null;
+        
+        if (polygonData) {
+          regionName = polygonData.name || dataItem.id || 'Region';
+          value = polygonData[metricField] || polygonData.value;
+        } else {
+          // Fallback to polygon properties
+          regionName = dataItem.id || 'Region';
+        }
         
         if (value !== undefined && value !== null && value !== 'N/A') {
           return `${regionName}: ${formatValue(value)}`;
@@ -439,20 +439,10 @@ const MapChart = ({
         }
       });
       
-      // Apply data if provided, otherwise use default data
+      // Apply data only if provided by user
       let mapData = [];
       if (data && data.length > 0) {
         mapData = data;
-      } else if (features && features.length > 0) {
-        // Generate default data for visualization
-        mapData = features.map((feature, index) => {
-          const properties = feature.properties || {};
-          return {
-            id: feature.id,
-            name: properties.name || feature.id || `Region ${index + 1}`,
-            value: Math.floor(Math.random() * 5000) + 1000
-          };
-        });
       }
       
       try {
@@ -530,16 +520,31 @@ const MapChart = ({
       // Configure polygon
       const polygonTemplate = polygonSeries.current.mapPolygons.template;
       
-      // Tooltip adapter for heatmap
+      // Tooltip configuration for heatmap
+      polygonTemplate.tooltipText = "{name}: {" + metricField + "}";
+      
+      // Format tooltip values
       polygonTemplate.adapter.add('tooltipText', (text, target) => {
-        const dataContext = getDataContext(target.dataItem);
-        if (!dataContext) return 'No data';
+        const dataItem = target.dataItem;
+        if (!dataItem) return '';
         
-        const regionName = dataContext.name || dataContext.id || 'Region';
-        const value = dataContext[metricField] || dataContext.value;
-        const formattedValue = formatValue(value);
+        // Try to get data from the polygon's data
+        const polygonData = dataItem.dataContext;
+        let regionName = '';
+        let value = null;
         
-        return `${regionName}: ${formattedValue}`;
+        if (polygonData) {
+          regionName = polygonData.name || dataItem.id || 'Region';
+          value = polygonData[metricField] || polygonData.value;
+        } else {
+          // Fallback to polygon properties
+          regionName = dataItem.id || 'Region';
+        }
+        
+        if (value !== undefined && value !== null && value !== 'N/A') {
+          return `${regionName}: ${formatValue(value)}`;
+        }
+        return regionName;
       });
       
       polygonTemplate.nonScalingStroke = true;
